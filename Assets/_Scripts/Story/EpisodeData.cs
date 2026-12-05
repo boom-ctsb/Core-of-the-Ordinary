@@ -17,8 +17,14 @@ public class EpisodeData : ScriptableObject
     [Tooltip("Dialogue ที่เล่นก่อนเริ่ม EP\nถ้าว่าง = ข้ามไปเลย")]
     public DialogueData introDialogue;
 
-    [Header("── Spawn ───────────────────────────────")]
-    [Tooltip("ชื่อ GameObject SpawnPoint ใน Scene\nต้องตรงกับชื่อ GameObject ในฉาก")]
+    [Header("── Scene / Spawn ───────────────────────")]
+    [Tooltip("ชื่อซีนที่ EP นี้เล่น (ต้องอยู่ใน Build Settings)\nว่าง = ใช้ Story Scene Name ของ AllySelectUIController")]
+    public string storySceneName;
+
+    [Tooltip("จุดเกิดของ EP นี้ — ลาก SpawnId asset (ตัวเดียวกับที่ใส่ใน SpawnPoint ในฉาก)\nผู้เล่นจะถูกย้ายไปที่นี่ทันทีที่เข้าซีน (ก่อนเล่น Intro)")]
+    public SpawnId spawnPoint;
+
+    [Tooltip("แบบเก่า (พิมพ์ชื่อ spawnId หรือชื่อ GameObject) — ใช้เมื่อไม่ได้ใส่ Spawn Point asset")]
     public string spawnPointId;
 
     [Header("── Steps ──────────────────────────────")]

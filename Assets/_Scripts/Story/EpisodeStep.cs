@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum StepType
 {
-    Explore,   // สำรวจ: ทำ task ตาม completionMode แล้วไปขั้นต่อไป
+    Explore,   // สำรวจ: ทำ task ให้ครบ (ลำดับไหนก็ได้) แล้วไปขั้นต่อไป
     Battle,    // สู้ Dysnorma (โหลดซีน Battle แล้วกลับมา)
     Dialogue   // เล่น Dialogue ล้วนๆ (เช่น ฉากจบ EP)
 }
@@ -43,7 +43,10 @@ public class EpisodeStep
     public DialogueData endDialogue;
 
     [Header("Move Player (optional)")]
-    [Tooltip("ชื่อ GameObject SpawnPoint ที่จะย้ายผู้เล่นไปตอนเริ่มขั้นนี้ (ว่าง = ไม่ย้าย)")]
+    [Tooltip("ลาก SpawnId asset ของจุดที่จะย้ายผู้เล่นไปตอนเริ่มขั้นนี้ (ว่าง = ไม่ย้าย)")]
+    public SpawnId spawnPoint;
+
+    [Tooltip("แบบเก่า (พิมพ์ชื่อ) — ใช้เมื่อไม่ได้ใส่ Spawn Point asset")]
     public string spawnPointId;
 
     [Header("Explore")]

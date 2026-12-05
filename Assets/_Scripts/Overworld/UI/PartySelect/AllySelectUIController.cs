@@ -32,6 +32,7 @@ public class AllySelectUIController : MonoBehaviour
 
     [Header("Scene Names")]
     [SerializeField] private string battleSceneName = "BattleScene";
+    [Tooltip("ซีนเนื้อเรื่อง Default — ใช้เมื่อ EpisodeData ไม่ได้ระบุ Story Scene Name")]
     [SerializeField] private string storySceneName = "StoryScene";
 
     [Header("Buttons")]
@@ -352,7 +353,7 @@ public class AllySelectUIController : MonoBehaviour
             || GameMenuFlowController.Instance.CurrentTeamSelectMode
                == GameMenuFlowController.TeamSelectMode.Team;
 
-        string scene = isTeamMode ? battleSceneName : storySceneName;
+        string scene = isTeamMode ? battleSceneName : ResolveStorySceneName();
         Debug.Log($"[AllySelectUI] isTeamMode={isTeamMode}  scene='{scene}'");
 
         if (!Application.CanStreamedLevelBeLoaded(scene))
@@ -364,6 +365,16 @@ public class AllySelectUIController : MonoBehaviour
         // ✅ reset timeScale ก่อน LoadScene เสมอ
         Time.timeScale = 1f;
         SceneManager.LoadScene(scene);
+    }
+
+    // ซีนของ EP ที่เลือก (EpisodeData.storySceneName) — ว่าง = ใช้ค่า Default ของ Controller
+    private string ResolveStorySceneName()
+    {
+        EpisodeData ep = StoryProgress.SelectedEpisode;
+        if (ep != null && !string.IsNullOrEmpty(ep.storySceneName))
+            return ep.storySceneName;
+
+        return storySceneName;
     }
 
     private int CountFrontSelected()

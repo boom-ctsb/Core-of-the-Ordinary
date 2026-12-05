@@ -170,6 +170,28 @@ public class BgSwitcher : MonoBehaviour
         UpdateCameraBoundsFor(currentActive);
     }
 
+    // เปิดห้องที่ object นี้อยู่ (ไล่หาจาก parent ขึ้นไปว่าตัวไหนเป็น BG ที่ BgSwitcher คุม)
+    // explicitRoom ถ้าระบุจะใช้ตัวนี้ก่อน — คืน true ถ้าสลับห้องสำเร็จ
+    public bool SwitchToRoomContaining(Transform t, GameObject explicitRoom = null)
+    {
+        if (explicitRoom != null)
+        {
+            SwitchTo(explicitRoom);
+            return true;
+        }
+
+        for (Transform c = t; c != null; c = c.parent)
+        {
+            bool isRoom = FindGroupContaining(c.gameObject) != null
+                          || (backgrounds != null && backgrounds.Contains(c.gameObject));
+            if (!isRoom) continue;
+
+            SwitchTo(c.gameObject);
+            return true;
+        }
+        return false;
+    }
+
     // Set active instantly among the flat backgrounds only (legacy helper)
     public void SetActiveInstant(GameObject target)
     {
@@ -236,4 +258,8 @@ public class BgSwitcher : MonoBehaviour
     public GameObject GetCurrentActive() => currentActive;
     public RoomGroup GetCurrentGroup() => currentGroup;
     public Side GetCurrentGroupSide() => currentGroupSide;
+    // เปิดห้องที่ object นี้อยู่ (ไล่หาจาก parent ขึ้นไปว่าตัวไหนเป็น BG ที่ BgSwitcher คุม)
+    // explicitRoom ถ้าระบุจะใช้ตัวนี้ก่อน — คืน true ถ้าสลับห้องสำเร็จ
+    
+
 }

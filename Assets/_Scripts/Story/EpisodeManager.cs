@@ -89,6 +89,8 @@ public class EpisodeManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
 
+        if (playerController == null) playerController = FindObjectOfType<PlayerController>();
+
         // เลือก EP จากเมนูแล้ว → ใช้ตัวนั้น (ซีนเดียวรองรับได้หลาย EP) / เปิดซีนตรงๆ → ใช้ค่าใน Inspector
         if (StoryProgress.SelectedEpisode != null)
             episodeData = StoryProgress.SelectedEpisode;
@@ -139,8 +141,14 @@ public class EpisodeManager : MonoBehaviour
 
         SetPlayerControl(false);
 
+        // รอ 1 เฟรมให้ BgSwitcher/CamFollow ทำ Start เสร็จก่อน ไม่งั้นมันจะทับห้องที่เรา teleport ไป
+        yield return null;
+
         if (!resumed)
         {
+            // ย้ายไปจุดเกิดของ EP ก่อน เพื่อให้ฉาก Intro เล่นถูกที่
+            TeleportToSpawn(episodeData.spawnPoint, episodeData.spawnPointId);
+
             // Intro dialogue (ต้นตอน)
             if (episodeData.introDialogue != null)
             {
@@ -148,8 +156,6 @@ public class EpisodeManager : MonoBehaviour
                 yield return PlayDialogue(episodeData.introDialogue);
                 if (verboseLog) Debug.Log("[EpisodeManager] Intro จบแล้ว");
             }
-
-            TeleportToSpawn(episodeData.spawnPointId);
         }
         else
         {
@@ -188,7 +194,7 @@ public class EpisodeManager : MonoBehaviour
 
             if (!skipStartDialogue)
             {
-                TeleportToSpawn(step.spawnPointId);
+                TeleportToSpawn(step.spawnPoint, step.spawnPointId);
 
                 if (step.startDialogue != null)
                 {
@@ -327,7 +333,7 @@ public class EpisodeManager : MonoBehaviour
         if (verboseLog) Debug.Log($"[EpisodeManager] ✅ Task สำเร็จ: '{task.taskName}' ({taskId})");
     }
 
-    /// <summary>task นี้ทำได้ตอนนี้ไหม (อยู่ในขั้นปัจจุบัน + ยังไม่ทำ + ขั้นยังไม่จบ) — ไม่มี EpisodeManager/ไม่ระบุ id = ทำได้เสมอ</summary>
+    /// <summary>task นี้ทำได้ตอนนี้ไหม (อยู่ในขั้นปัจจุบัน + ยังไม่ทำ) — ไม่มี EpisodeManager/ไม่ระบุ id = ทำได้เสมอ</summary>
     public bool IsTaskAvailable(string taskId)
     {
         if (string.IsNullOrEmpty(taskId)) return true;
@@ -335,7 +341,7 @@ public class EpisodeManager : MonoBehaviour
         return t != null && !t.isCompleted && !AreStepTasksDone(CurrentStep);
     }
 
-    /// <summary>task ของขั้นปัจจุบันผ่านเงื่อนไขแล้วหรือยัง (ตาม completionMode)</summary>
+    /// <summary>task ของขั้นปัจจุบันครบหมดแล้วหรือยัง</summary>
     public bool AreAllTasksDone() => AreStepTasksDone(CurrentStep);
 
     public void GetStepProgress(out int done, out int total)
@@ -401,19 +407,51 @@ public class EpisodeManager : MonoBehaviour
             playerController.enabled = enabled;
     }
 
-    private void TeleportToSpawn(string spawnId)
+    private void TeleportToSpawn(SpawnId asset, string legacyId)
     {
-        if (string.IsNullOrEmpty(spawnId)) return;
+        if (asset == null && string.IsNullOrEmpty(legacyId)) return;
 
-        GameObject spawnObj = GameObject.Find(spawnId);
-        if (spawnObj == null)
+        SpawnPoint sp = FindSpawnPoint(asset, legacyId);
+        Transform target = sp != null ? sp.transform : FindByName(legacyId);
+        if (target == null)
         {
-            Debug.LogWarning($"[EpisodeManager] ไม่เจอ SpawnPoint '{spawnId}'");
+            string label = asset != null ? asset.name : legacyId;
+            Debug.LogWarning($"[EpisodeManager] ไม่เจอ SpawnPoint '{label}' ในซีนนี้ — ต้องมี Empty Obj ที่ใส่ SpawnPoint และลาก SpawnId ตัวเดียวกันไว้");
             return;
         }
 
-        MovePlayer(spawnObj.transform.position);
-        if (verboseLog) Debug.Log($"[EpisodeManager] Teleport → '{spawnId}'");
+        // เปิดห้องที่จุดนี้อยู่ก่อน ไม่งั้นผู้เล่นจะไปโผล่ในห้องที่ปิดอยู่
+        if (BgSwitcher.Instance != null)
+            BgSwitcher.Instance.SwitchToRoomContaining(target, sp != null ? sp.room : null);
+
+        MovePlayer(target.position);
+
+        if (sp != null && sp.overrideFacing && playerController != null)
+            playerController.SetFacingDirection(sp.faceRight);
+
+        SnapCamera();
+        if (verboseLog) Debug.Log($"[EpisodeManager] Teleport → '{(asset != null ? asset.name : legacyId)}'");
+    }
+
+    // หาด้วย SpawnId asset (หรือ string เก่า) รวม object ที่ปิดอยู่เพราะอยู่ในห้องที่ยังไม่เปิด
+    private static SpawnPoint FindSpawnPoint(SpawnId asset, string legacyId)
+    {
+        foreach (SpawnPoint sp in FindObjectsOfType<SpawnPoint>(true))
+            if (sp.Matches(asset, legacyId)) return sp;
+        return null;
+    }
+
+    private static Transform FindByName(string objectName)
+    {
+        if (string.IsNullOrEmpty(objectName)) return null;
+        GameObject go = GameObject.Find(objectName);
+        return go != null ? go.transform : null;
+    }
+
+    private static void SnapCamera()
+    {
+        CamFollow cam = FindObjectOfType<CamFollow>();
+        if (cam != null) cam.SnapToTarget();
     }
 
     private void RestorePlayerPosition()
@@ -424,12 +462,13 @@ public class EpisodeManager : MonoBehaviour
 
     private void MovePlayer(Vector3 position)
     {
+        if (playerController == null) playerController = FindObjectOfType<PlayerController>();
         if (playerController == null) return;
 
         var rb = playerController.GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
 
-        playerController.transform.position = position;
+        playerController.transform.position = new Vector3(position.x, position.y, playerController.transform.position.z);
     }
 
     /// <summary>ให้ Interactable เช็คสถานะ task ได้ (ค้นทุกขั้น)</summary>

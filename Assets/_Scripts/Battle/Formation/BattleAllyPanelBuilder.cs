@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class BattleAllyPanelBuilder : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class BattleAllyPanelBuilder : MonoBehaviour
     [SerializeField] private DynamicCharacterPanelRow frontRow;
 
     [Header("── Support Units (SelectedBackline) ──")]
+    [FormerlySerializedAs("backlineRow")]
     [SerializeField] private DynamicBacklinePanelRow supportRow;
 
     [Header("Debug")]
@@ -42,9 +44,13 @@ public class BattleAllyPanelBuilder : MonoBehaviour
 
     public void BuildSupportPanels(BattleManager battleManager)
     {
+        // ลืมลาก supportRow ใน Inspector → หาเองในซีน
+        if (supportRow == null)
+            supportRow = FindObjectOfType<DynamicBacklinePanelRow>(true);
+
         if (supportRow == null)
         {
-            if (verbose) Debug.LogWarning("⚠️ BattleAllyPanelBuilder: supportRow is null", this);
+            Debug.LogError("❌ BattleAllyPanelBuilder: ไม่เจอ DynamicBacklinePanelRow ในซีน — แผงแนวหลังจะไม่แสดง (ลากใส่ช่อง Support Row)", this);
             return;
         }
 

@@ -80,7 +80,25 @@ public class CamFollow : MonoBehaviour
             ref velocity, Mathf.Max(0.0001f, smoothTime));
     }
 
+
     // public api
+    // ย้ายกล้องไปหา target ทันที (ใช้หลัง teleport ไม่ให้กล้องไหลตามมา)
+    public void SnapToTarget()
+    {
+        if (target == null) return;
+
+        UpdateActiveBox(false);
+
+        Vector3 desired = (Vector3)target.position + (Vector3)offset;
+        if (!followX) desired.x = transform.position.x;
+        if (!followY) desired.y = transform.position.y;
+        if (hasBounds) desired = GetClampedCameraPos(desired);
+
+        desired.z = transform.position.z;
+        transform.position = desired;
+        velocity = Vector3.zero;
+    }
+
     public void RefreshBoxes()
     {
         boxes.Clear();
