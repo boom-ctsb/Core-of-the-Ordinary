@@ -14,12 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   defaultBackground: {fileID: 0}
   initialElements:
-  - id: CbExa1
-    sprite: {fileID: 21300000, guid: 8cd5cb24c5930fe4ab02f3da3e68725b, type: 3}
-    position: {x: 0, y: 0}
-    sortOrder: 20
-    size: {x: 1920, y: 1080}
-    visibleOnStart: 1
   - id: WBG1
     sprite: {fileID: 21300000, guid: 0a68cd6c3c47933408c870a9ad565d10, type: 3}
     position: {x: 0, y: 0}
@@ -30,6 +24,12 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e2d8cc7b92d48b9419b9a39b49ca19e5, type: 3}
     position: {x: 0, y: 0}
     sortOrder: 10
+    size: {x: 1920, y: 1080}
+    visibleOnStart: 1
+  - id: CbExa1
+    sprite: {fileID: 21300000, guid: 8cd5cb24c5930fe4ab02f3da3e68725b, type: 3}
+    position: {x: 0, y: 0}
+    sortOrder: 20
     size: {x: 1920, y: 1080}
     visibleOnStart: 1
   beats:

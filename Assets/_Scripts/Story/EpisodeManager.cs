@@ -14,6 +14,9 @@ public class EpisodeManager : MonoBehaviour
     [Header("Episode Config")]
     [SerializeField] private EpisodeData episodeData;
 
+    [Tooltip("ติ๊ก = กด Play แล้วรัน EP ในช่อง Episode Data ทันที (ไว้เทสซีนเดี่ยว)\nไม่ติ๊ก = รอผู้เล่นเลือก EP จากเมนูแล้วกด Accept (ค่าปกติของเกมจริง)")]
+    [SerializeField] private bool runInspectorEpisodeOnPlay = false;
+
     [Header("References")]
     [SerializeField] private PlayerController playerController;
 
@@ -91,16 +94,27 @@ public class EpisodeManager : MonoBehaviour
 
         if (playerController == null) playerController = FindObjectOfType<PlayerController>();
 
-        // เลือก EP จากเมนูแล้ว → ใช้ตัวนั้น (ซีนเดียวรองรับได้หลาย EP) / เปิดซีนตรงๆ → ใช้ค่าใน Inspector
+        // เลือก EP จากเมนูแล้ว → ใช้ตัวนั้น (ซีนเดียวรองรับได้หลาย EP)
+        // ไม่ได้เลือก → ใช้ช่อง Inspector เฉพาะเมื่อติ๊ก Run Inspector Episode On Play
         if (StoryProgress.SelectedEpisode != null)
             episodeData = StoryProgress.SelectedEpisode;
+        else if (!runInspectorEpisodeOnPlay)
+            episodeData = null;
+
+        // ไม่มี EP ให้รัน (เดินเล่นปกติ) → ปิดตัวเอง ให้ Interactable/StepActivator ทำงานแบบไม่มี EP
+        if (episodeData == null)
+        {
+            Instance = null;
+            enabled = false;
+            return;
+        }
 
         // ตัดสินใจใน Awake เพื่อให้ Interactable ที่อ่าน StoryProgress ใน Start เห็นสถานะที่ถูกต้อง
-        if (episodeData != null)
-        {
-            resumed = StoryProgress.TryResume(episodeData, out resumeOutcome);
-            if (!resumed) StoryProgress.Begin(episodeData);
-        }
+        resumed = StoryProgress.TryResume(episodeData, out resumeOutcome);
+        if (!resumed) StoryProgress.Begin(episodeData);
+        Debug.Log($"[EpisodeManager] Awake ซีน '{gameObject.scene.name}' SelectedEpisode=" +
+            $"{(StoryProgress.SelectedEpisode != null ? StoryProgress.SelectedEpisode.epName : "null")} " +
+            $"runInspector={runInspectorEpisodeOnPlay}");
     }
 
     private void OnDestroy()
@@ -115,6 +129,8 @@ public class EpisodeManager : MonoBehaviour
             Debug.LogWarning("[EpisodeManager] ไม่มี EpisodeData!");
             return;
         }
+
+        Debug.Log($"[EpisodeManager] เริ่ม EP '{episodeData.epName}' (ซีน '{gameObject.scene.name}', resumed={resumed})");
 
         episodeData.ResetTasks();
         foreach (EpisodeStep step in episodeData.GetRuntimeSteps())
@@ -147,6 +163,8 @@ public class EpisodeManager : MonoBehaviour
         if (!resumed)
         {
             // ย้ายไปจุดเกิดของ EP ก่อน เพื่อให้ฉาก Intro เล่นถูกที่
+            if (episodeData.spawnPoint == null && string.IsNullOrEmpty(episodeData.spawnPointId))
+                Debug.LogWarning($"[EpisodeManager] EP '{episodeData.epName}' ยังไม่ได้ใส่ Spawn Point ใน EpisodeData — ผู้เล่นจะอยู่ที่เดิม");
             TeleportToSpawn(episodeData.spawnPoint, episodeData.spawnPointId);
 
             // Intro dialogue (ต้นตอน)

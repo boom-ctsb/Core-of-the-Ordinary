@@ -19,7 +19,9 @@ MonoBehaviour:
   isCompleted: 0
   storyDescription: 
   introDialogue: {fileID: 11400000, guid: 48e1d09be3dca584297ac6a0cefd8149, type: 2}
-  spawnPointId: Tp Living room
+  storySceneName: CrowbotHouse
+  spawnPoint: {fileID: 11400000, guid: 238054e898761594fb6eb5c7ad1eb41b, type: 2}
+  spawnPointId: Cb_LivingRoom
   steps:
   - stepId: Ex1
     type: 0
@@ -28,6 +30,7 @@ MonoBehaviour:
     showCount: 0
     startDialogue: {fileID: 0}
     endDialogue: {fileID: 0}
+    spawnPoint: {fileID: 11400000, guid: 238054e898761594fb6eb5c7ad1eb41b, type: 2}
     spawnPointId: 
     completionMode: 0
     tasks:
@@ -45,6 +48,7 @@ MonoBehaviour:
     showCount: 0
     startDialogue: {fileID: 0}
     endDialogue: {fileID: 0}
+    spawnPoint: {fileID: 0}
     spawnPointId: 
     completionMode: 0
     tasks:
@@ -62,6 +66,7 @@ MonoBehaviour:
     showCount: 0
     startDialogue: {fileID: 0}
     endDialogue: {fileID: 0}
+    spawnPoint: {fileID: 0}
     spawnPointId: 
     completionMode: 0
     tasks: []
@@ -75,6 +80,7 @@ MonoBehaviour:
     showCount: 0
     startDialogue: {fileID: 0}
     endDialogue: {fileID: 0}
+    spawnPoint: {fileID: 0}
     spawnPointId: 
     completionMode: 0
     tasks: []
