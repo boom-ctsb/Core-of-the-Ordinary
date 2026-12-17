@@ -19,7 +19,7 @@ MonoBehaviour:
   description: 
   characterPrefab: {fileID: 3845382401969664675, guid: a69c0b0000d66ef4fb95c864ec669f09, type: 3}
   idleDisplayPrefab: {fileID: 3845382401969664675, guid: a69c0b0000d66ef4fb95c864ec669f09, type: 3}
-  maxHP: 25000
+  maxHP: 250
   attack: 10
   defense: 0
   speed: 15
