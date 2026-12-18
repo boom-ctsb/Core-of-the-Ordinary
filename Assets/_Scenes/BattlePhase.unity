@@ -993,6 +993,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5386bef9af7cc4a4d9f00af27bd1a435, type: 2}
   - {fileID: 11400000, guid: 6a952f3fb0f13424892e835abe685b89, type: 2}
   enemyDatabase:
+  - {fileID: 11400000, guid: 0175376a2ba9b714fbdb9a037e89bb89, type: 2}
   - {fileID: 11400000, guid: c3aa2d3984ee81c4bb8b42301e4abca7, type: 2}
   allySpawnPoints:
   - {fileID: 1603346437}
@@ -3186,6 +3187,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleManager
   characterFactory: {fileID: 543828124}
   selectedEnemyName: Dysnorma
+  storyReturnDelay: 2
   allyPanelBuilder: {fileID: 1968941829}
   enemyPanel: {fileID: 1784580480}
   enemyAttackChargeGain: 20

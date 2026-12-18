@@ -29,7 +29,7 @@ MonoBehaviour:
     objectiveText: Go to Thrill
     showCount: 0
     startDialogue: {fileID: 0}
-    endDialogue: {fileID: 11400000, guid: 969c5ac14c49bac4c83cb4563ddb054a, type: 2}
+    endDialogue: {fileID: 0}
     spawnPoint: {fileID: 0}
     spawnPointId: 
     completionMode: 0
